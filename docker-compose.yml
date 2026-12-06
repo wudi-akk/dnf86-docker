@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  dnf86:
+    image: ghcr.io/wudi-akk/dnf86-docker:v1.0
+    container_name: dnf86
+    restart: unless-stopped
+    shm_size: '1g'
+    ports:
+      - "3306:3306"
+      - "7000:7000"
+      - "7001:7001"
+      - "7200:7200"
+      - "10011:10011"
+      - "30603:30603"
+      - "30803:30803"
+      - "30303:30303"
+      - "30403:30403"
+      - "20011:20011"
+      - "2311:2311/udp"
+      - "2312:2312/udp"
+      - "2313:2313/udp"
+      - "11011:11011/udp"
+    environment:
+      - PUBLIC_IP=192.168.200.131
+    volumes:
+      - dnf86-mysql:/var/lib/mysql
+      - dnf86-log:/home/neople/game/log
+
+volumes:
+  dnf86-mysql:
+  dnf86-log:

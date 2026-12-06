@@ -1,0 +1,4 @@
+# 大文件/构建产物不入库
+build-context/
+*.tar
+*.tar.gz
