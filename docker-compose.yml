@@ -22,7 +22,8 @@ services:
       - "2313:2313/udp"
       - "11011:11011/udp"
     environment:
-      - PUBLIC_IP=192.168.200.131
+      # 改成你自己的服务器公网 IP（内网测试可保持 127.0.0.1）
+      - PUBLIC_IP=127.0.0.1
     volumes:
       - dnf86-mysql:/var/lib/mysql
       - dnf86-log:/home/neople/game/log
