@@ -5,7 +5,7 @@ set -e
 
 BUILD_DIR=/root/dnf86-build
 IMAGE_NAME=dnf86
-IMAGE_TAG=v1.0
+IMAGE_TAG=v1.1
 
 echo "=== 0. 停服务 + 停 MySQL（保证数据一致）==="
 cd /root && ./stop 2>/dev/null || true
