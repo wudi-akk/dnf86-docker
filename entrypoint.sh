@@ -41,11 +41,18 @@ mysql -uroot -proot -e "GRANT ALL PRIVILEGES ON *.* TO 'game'@'localhost' IDENTI
 echo "[1.5/3] 修复 db_connect 表 db_ip -> 127.0.0.1 ..."
 mysql -uroot -proot -e "UPDATE d_taiwan.db_connect SET db_ip='127.0.0.1';" 2>/dev/null
 
-# 对外 IP 处理：cain01.cfg 里的 ip 用 PUBLIC_IP 环境变量（客户端连接地址）
+# 对外 IP 处理：cain01.cfg 里的所有对外 IP 字段都用 PUBLIC_IP（客户端连接地址）
+# 关键：不止 ip=，还有 stun_ip / relay_ip / udp_ip_of_hades / ipg_ip / nxj_ipg_ip
+# 这些字段写死内网 IP 会导致客户端选角色后连 STUN/relay 失败（报 46346）
 PUBLIC_IP=${PUBLIC_IP:-127.0.0.1}
 echo "[1.6/3] 设置对外 IP = $PUBLIC_IP ..."
 if [ -f /home/neople/game/cfg/cain01.cfg ]; then
     sed -i "s/^ip = .*/ip = $PUBLIC_IP/" /home/neople/game/cfg/cain01.cfg
+    sed -i "s/^stun_ip= .*/stun_ip= $PUBLIC_IP/" /home/neople/game/cfg/cain01.cfg
+    sed -i "s/^relay_ip = .*/relay_ip = $PUBLIC_IP/" /home/neople/game/cfg/cain01.cfg
+    sed -i "s/^udp_ip_of_hades = .*/udp_ip_of_hades = $PUBLIC_IP/" /home/neople/game/cfg/cain01.cfg
+    sed -i "s/^ipg_ip = .*/ipg_ip = $PUBLIC_IP/" /home/neople/game/cfg/cain01.cfg
+    sed -i "s/^nxj_ipg_ip = .*/nxj_ipg_ip = $PUBLIC_IP/" /home/neople/game/cfg/cain01.cfg
 fi
 
 # 关键：确保 channel_info.etc 三个副本都是非空（bridge/game 依赖它，否则 Init ChannelType 失败）
@@ -56,6 +63,18 @@ if [ -s "$CHINFO_SRC" ]; then
     cp -f "$CHINFO_SRC" /home/neople/game/channel_info/channel_info.etc
     echo "channel_info.etc 已初始化（$(wc -c < "$CHINFO_SRC") 字节）"
 fi
+
+# 检查 PVF 文件（Script.pvf 不进镜像，由用户挂载 volume 提供）
+echo "[1.8/3] 检查 PVF 文件 ..."
+if [ ! -f /home/neople/game/Script.pvf ]; then
+    echo "=========================================="
+    echo "  错误：缺少 PVF 文件！"
+    echo "  Script.pvf 不进镜像，需要你挂载到容器："
+    echo "  -v /你的路径/Script.pvf:/home/neople/game/Script.pvf"
+    echo "=========================================="
+    exit 1
+fi
+echo "PVF 已就绪（$(du -h /home/neople/game/Script.pvf | cut -f1)）"
 
 # 3. 启动所有 DNF 服务
 echo "[2/3] 启动 DNF 服务..."

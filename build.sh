@@ -18,8 +18,11 @@ echo "=== 1. 准备构建目录 ==="
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
 
-echo "=== 2. 复制服务端 /home/neople（约 1.1G）==="
+echo "=== 2. 复制服务端 /home/neople（排除 PVF，约 500M）==="
 cp -a /home/neople "$BUILD_DIR/neople"
+# PVF 文件（Script.pvf）不进镜像，由用户自行挂载 volume 提供
+rm -f "$BUILD_DIR/neople/game/Script.pvf"
+echo "已排除 Script.pvf（用户自行挂载）"
 
 echo "=== 3. 复制 /dp2 frida 环境（约 117M）==="
 cp -a /dp2 "$BUILD_DIR/dp2"

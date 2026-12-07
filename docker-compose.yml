@@ -27,6 +27,8 @@ services:
     volumes:
       - dnf86-mysql:/var/lib/mysql
       - dnf86-log:/home/neople/game/log
+      # PVF 文件不进镜像，挂载你自己的 Script.pvf（把下面路径改成你的实际路径）
+      - ./Script.pvf:/home/neople/game/Script.pvf
 
 volumes:
   dnf86-mysql:

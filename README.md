@@ -2,11 +2,21 @@
 
 86幻境（DNF 86 版私服）服务端的一键部署 Docker 镜像。打包了完整的服务端程序（16 个服务）、MySQL 5.1.73 数据库（30 个库）、frida 邮件推送补丁，以及所有已知问题的修复。
 
-> **镜像地址**：`ghcr.io/wudi-akk/dnf86-docker:v1.0`（4.52 GB）
+> **镜像地址**：`ghcr.io/wudi-akk/dnf86-docker:v1.0`
+>
+> **重要**：PVF 文件（`Script.pvf`，约 598M）**不打包进镜像**，需自行准备并挂载（见下文「PVF 挂载」）。
 
 ---
 
 ## 一、快速启动
+
+### 准备 PVF 文件（必须先做）
+
+镜像不含 `Script.pvf`，需自行准备一份放到服务器，启动时挂载进容器。
+
+```bash
+# 把 Script.pvf 放到服务器（例如 /root/Script.pvf），后面挂载用
+```
 
 ### 方式 A：docker run（推荐，一条命令）
 
@@ -16,6 +26,7 @@ docker run -d \
   --restart=unless-stopped \
   --shm-size=1g \
   -e PUBLIC_IP=你的服务器公网IP \
+  -v /root/Script.pvf:/home/neople/game/Script.pvf \
   -p 3306:3306 \
   -p 7000:7000 \
   -p 7001:7001 \
@@ -33,11 +44,11 @@ docker run -d \
   ghcr.io/wudi-akk/dnf86-docker:v1.0
 ```
 
-首次运行会自动拉取镜像（4.52 GB，视网速需几分钟到十几分钟）。
+> `-v /root/Script.pvf:/home/neople/game/Script.pvf` 就是把你的 PVF 挂载进容器。路径换成你的实际路径。
 
 ### 方式 B：docker-compose（推荐用于持久化部署）
 
-先下载本仓库的 `docker-compose.yml`，把其中的 `PUBLIC_IP` 改成你的服务器 IP，然后：
+先下载本仓库的 `docker-compose.yml`，把其中的 `PUBLIC_IP` 改成你的服务器 IP，把 `./Script.pvf` 改成你的 PVF 实际路径，然后：
 
 ```bash
 docker compose up -d
